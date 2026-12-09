@@ -1,0 +1,28 @@
+{
+  "name": "jejak",
+  "version": "0.1.0",
+  "description": "Community-anchored social account & clip trust lens (X, YouTube, Instagram) powered by RataHQ.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "dev": "node --watch src/server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "verify": "npm test"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/balungpisah/jejak.git"
+  },
+  "keywords": [
+    "trust",
+    "ratahq",
+    "provenance",
+    "fact-check",
+    "web-of-trust",
+    "balungpisah"
+  ]
+}

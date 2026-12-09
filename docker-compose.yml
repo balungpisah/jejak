@@ -1,0 +1,24 @@
+services:
+  jejak:
+    build: .
+    ports:
+      - "3080:3080"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "3080"
+      JEJAK_PUBLIC_URL: "http://localhost:3080"
+      JEJAK_MODE: "demo"
+      JEJAK_TRUST_BACKEND: "local"
+      # To connect a live RataHQ service, uncomment and mount your 0600 credential file:
+      # JEJAK_TRUST_BACKEND: "ratahq"
+      # RATAHQ_ORIGIN: "https://ratahq.example.org"
+      # RATAHQ_CREDENTIAL_FILE: "/run/secrets/jejak-workload.cred.json"
+      # RATAHQ_TENANT_ID: "balungpisah"
+      # RATAHQ_APPLICATION_ID: "jejak-media"
+      # RATAHQ_KEY_EPOCH: "1"
+    volumes:
+      - jejak_data:/app/data
+      # - ./credentials/jejak-workload.cred.json:/run/secrets/jejak-workload.cred.json:ro
+
+volumes:
+  jejak_data:

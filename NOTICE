@@ -1,0 +1,7 @@
+Jejak (https://github.com/balungpisah/jejak)
+Copyright 2026 Balung Pisah contributors.
+
+This repository includes a vendored copy of the first-party zero-dependency
+`@ratahq/consumer-sdk` TypeScript/Node.js SDK in `src/vendor/ratahq-sdk/`,
+originating from `balungpisah/ratahq` (`sdk/typescript/src/`), licensed under
+the Apache License, Version 2.0.
