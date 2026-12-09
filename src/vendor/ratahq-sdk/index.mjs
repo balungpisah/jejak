@@ -1,0 +1,60 @@
+export {
+  CLIENT_ASSERTION_TYPE,
+  DEFAULT_ASSERTION_LIFETIME_SECONDS,
+  MAX_ASSERTION_LIFETIME_SECONDS,
+  mintClientAssertion,
+  verifyClientAssertion,
+} from './assertion.mjs';
+
+export {
+  CanonicalError,
+  InvalidEvidenceError,
+  PLATFORM_HANDLE_DOMAIN,
+  SHA256_DIGEST_STRING_LEN,
+  SHA256_PREFIX,
+  canonicalEvidenceRecordContent,
+  canonicalEvidenceTransitionContent,
+  decodeHex,
+  decodeHexFixed,
+  encodeHex,
+  isSha256Digest,
+  lengthPrefixed,
+  parseSha256Digest,
+  platformHandle,
+  sha256,
+  sha256Digest,
+  sha256Hex,
+  signEvidenceContent,
+  signEvidenceRecord,
+  signEvidenceTransition,
+  signingMessage,
+} from './canonical.mjs';
+
+export {
+  DEFAULT_TIMEOUT_MS,
+  MAX_RESPONSE_BYTES,
+  RatahqClient,
+  RatahqError,
+  RatahqProblemError,
+  TOKEN_REFRESH_SKEW_SECONDS,
+  ValidationError,
+  validateOrigin,
+  validateTokenAudienceFor,
+} from './client.mjs';
+
+export {
+  Credential,
+  CredentialAlreadyExistsError,
+  CredentialError,
+  CredentialPermissionsError,
+  MAX_IDEMPOTENCY_KEY_BYTES,
+  MAX_LOCAL_FILE_BYTES,
+  MIN_IDEMPOTENCY_KEY_BYTES,
+  fromBase64Url,
+  generateIdempotencyKey,
+  importEd25519PublicKey,
+  toBase64Url,
+  validateConsumerIdentifier,
+  validateIdempotencyKey,
+  verifyEd25519,
+} from './credentials.mjs';

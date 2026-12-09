@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jejak — Check the trail before you amplify</title>
+  <meta name="description" content="Community-anchored trust trail for X, YouTube, and Instagram accounts and viral clips, powered by RataHQ." />
+  <meta name="theme-color" content="#1A1917" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/" id="brand-home">
+        <img src="/icon.svg" alt="" width="28" height="28" class="brand-mark" />
+        <span class="brand-name">jejak</span>
+        <span class="brand-lens" id="topbar-lens-label">Jejak Media</span>
+      </a>
+
+      <nav class="tabs" aria-label="Primary">
+        <button type="button" class="tab is-active" data-tab="check" id="tab-check">Check</button>
+        <button type="button" class="tab" data-tab="queue" id="tab-queue">
+          Judge Queue <span class="tab-count" id="queue-count" hidden>0</span>
+        </button>
+        <button type="button" class="tab" data-tab="bot" id="tab-bot">@jejak Bot</button>
+        <button type="button" class="tab" data-tab="charter" id="tab-charter">Charter &amp; Judges</button>
+      </nav>
+
+      <div class="actor-control" id="actor-control">
+        <label for="persona-select" class="sr-only">Active account</label>
+        <select id="persona-select" class="persona-select" hidden></select>
+        <button type="button" id="btn-open-auth" class="btn btn-quiet btn-sm" hidden>Join / Sign in</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="engine-strip" id="engine-strip">
+    <div class="container engine-strip-inner">
+      <span id="engine-status-text">Connecting to trust ledger…</span>
+      <span class="engine-strip-note">Declared community lens · not a universal character score</span>
+    </div>
+  </div>
+
+  <main class="container main">
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 1: CHECK TRAIL                                           -->
+    <!-- ============================================================ -->
+    <section id="panel-check" class="panel">
+      <div class="hero">
+        <h1>Check the trail before you amplify.</h1>
+        <p class="hero-sub">
+          Share or paste any <strong>X</strong>, <strong>YouTube</strong>, or <strong>Instagram</strong> link.
+          See whether trusted reviewers back the account, flagged a clipped video with uncut receipts,
+          or whether it has no verified trail yet.
+        </p>
+      </div>
+
+      <form id="check-form" class="check-box" autocomplete="off">
+        <div class="check-input-row">
+          <label for="check-input" class="sr-only">Social link or handle</label>
+          <input
+            id="check-input"
+            name="input"
+            type="text"
+            placeholder="Paste X, YouTube, or Instagram link (or @handle)…"
+            required
+          />
+          <button type="submit" class="btn btn-primary" id="btn-check-submit">Check trail</button>
+        </div>
+
+        <div class="check-meta-row">
+          <div class="sample-bar" id="sample-bar">
+            <span class="muted-label">Try sample:</span>
+            <button type="button" class="chip" data-sample="https://x.com/potongan_viral/status/189001001001">🔴 @potongan_viral (X)</button>
+            <button type="button" class="chip" data-sample="https://www.youtube.com/@arsip_utuh">🟢 @arsip_utuh (YT)</button>
+            <button type="button" class="chip" data-sample="https://www.instagram.com/ruang_opini/">🟡 @ruang_opini (IG)</button>
+            <button type="button" class="chip" data-sample="https://x.com/info_kilat99">⚪ @info_kilat99 (New X)</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Resolution helper for bare youtu.be / instagram reel links -->
+      <form id="resolve-handle-form" class="notice-card" hidden>
+        <p id="resolve-handle-msg"></p>
+        <div class="inline-form-row">
+          <label for="resolve-handle-input" class="sr-only">Account handle</label>
+          <input id="resolve-handle-input" type="text" placeholder="Posting account @handle (e.g. @channel_name)" required />
+          <button type="submit" class="btn btn-primary btn-sm">Check account</button>
+        </div>
+      </form>
+
+      <!-- Verdict result container -->
+      <div id="verdict-slot"></div>
+
+      <!-- Collapsible Submit Receipt (Flag / Vouch) form -->
+      <section id="submit-receipt-section" class="drawer-card" hidden>
+        <div class="drawer-header">
+          <div>
+            <h2 id="receipt-form-title">Submit a receipt</h2>
+            <p class="small-muted">
+              Adverse flags require a receipt link (full uncut video or primary source). Unvouched submissions stay at zero public weight until a community judge verifies the receipt.
+            </p>
+          </div>
+          <button type="button" class="btn btn-quiet btn-sm" id="btn-close-receipt-form">Close</button>
+        </div>
+
+        <form id="receipt-form" class="stack-form">
+          <div class="direction-toggle" role="radiogroup" aria-label="Receipt direction">
+            <label class="dir-option">
+              <input type="radio" name="direction" value="adverse" checked />
+              <span>🔴 Flag misleading post</span>
+            </label>
+            <label class="dir-option">
+              <input type="radio" name="direction" value="favorable" />
+              <span>🟢 Vouch / Back primary source</span>
+            </label>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="receipt-target">Post or account link (X, YouTube, Instagram)</label>
+              <input id="receipt-target" name="targetInput" type="text" required placeholder="https://x.com/account/status/..." />
+            </div>
+            <div class="field">
+              <label for="receipt-category">What did you observe?</label>
+              <select id="receipt-category" name="category"></select>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="receipt-url">Primary source / uncut receipt URL <span id="receipt-url-req">(required for flags)</span></label>
+              <input id="receipt-url" name="receiptUrl" type="url" placeholder="https://… link to full original video or source" />
+            </div>
+            <div class="field">
+              <label for="receipt-age-days">Account age in days <span class="muted-inline">(optional metadata)</span></label>
+              <input id="receipt-age-days" name="accountAgeDays" type="number" min="0" max="10000" placeholder="e.g. 14" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="receipt-summary">Short factual description (what was cut, altered, or verified?)</label>
+            <textarea id="receipt-summary" name="summary" rows="3" minlength="10" maxlength="600" required placeholder="Example: The 12-second clip cuts out the speaker’s next sentence at 14:22 of the full broadcast…"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="btn-submit-receipt">Record in RataHQ</button>
+            <span class="small-muted" id="receipt-actor-note"></span>
+          </div>
+        </form>
+      </section>
+
+      <!-- Tracked accounts overview (when no specific check is open) -->
+      <section id="tracked-overview" class="section-block">
+        <div class="section-head">
+          <h2>Recently checked in this lens</h2>
+          <button type="button" class="btn btn-quiet btn-sm" id="btn-open-new-receipt">+ Submit receipt</button>
+        </div>
+        <div id="tracked-list" class="tracked-list"></div>
+      </section>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 2: JUDGE QUEUE                                           -->
+    <!-- ============================================================ -->
+    <section id="panel-queue" class="panel" hidden>
+      <div class="section-head-tall">
+        <div>
+          <h1>Community Judge Queue</h1>
+          <p class="small-muted">
+            Anyone can submit receipts, so bots and unvouched accounts naturally land here with <strong>zero public weight</strong>.
+            Named community judges review the primary-source link and either <strong>corroborate</strong> or <strong>contradict</strong> it in RataHQ.
+          </p>
+        </div>
+      </div>
+
+      <div id="queue-role-banner" class="notice-card" hidden></div>
+      <div id="queue-list" class="receipt-stack"></div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 3: @JEJAK BOT PREVIEW                                    -->
+    <!-- ============================================================ -->
+    <section id="panel-bot" class="panel" hidden>
+      <div class="section-head-tall">
+        <div>
+          <h1>@jejak Bot &amp; Share Preview</h1>
+          <p class="small-muted">
+            Test the exact low-friction loop designed for X replies, Instagram DM forwards, and WhatsApp/Telegram bots — backed by the same live trust engine.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sample-bar">
+          <span class="muted-label">Try command:</span>
+          <button type="button" class="chip" data-bot-parent="https://x.com/potongan_viral/status/189001001001" data-bot-text="@jejak">Check @potongan_viral</button>
+          <button type="button" class="chip" data-bot-parent="https://x.com/info_kilat99/status/189999991234" data-bot-text="@jejak">Check 9-day burner</button>
+          <button type="button" class="chip" data-bot-parent="https://x.com/potongan_viral/status/189001001001" data-bot-text="@jejak flag Cropped out full sentence from original broadcast https://example.org/uncut-clip">Flag with receipt</button>
+        </div>
+
+        <form id="bot-form" class="stack-form">
+          <div class="field">
+            <label for="bot-parent-url">Parent post link (the post being replied to or forwarded)</label>
+            <input id="bot-parent-url" type="text" placeholder="https://x.com/potongan_viral/status/189001001001" />
+          </div>
+          <div class="field">
+            <label for="bot-text">Reply or DM message</label>
+            <input id="bot-text" type="text" value="@jejak" required placeholder="@jejak  OR  @jejak flag <reason> <receipt-url>" />
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Send to @jejak</button>
+            <span class="small-muted">On mobile Chrome/Android, install Jejak as a PWA to appear directly inside your phone’s Share menu.</span>
+          </div>
+        </form>
+
+        <div id="bot-reply-box" class="bot-reply-box" hidden>
+          <div class="bot-reply-head">
+            <span class="mono">@jejak replied</span>
+            <span class="mono" id="bot-reply-chars"></span>
+          </div>
+          <p id="bot-reply-text" class="bot-reply-text"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 4: CHARTER & NAMED JUDGES                                -->
+    <!-- ============================================================ -->
+    <section id="panel-charter" class="panel" hidden>
+      <div class="section-head-tall">
+        <div>
+          <h1 id="charter-title">Community Charter &amp; Named Judges</h1>
+          <p class="small-muted" id="charter-scope"></p>
+        </div>
+      </div>
+
+      <article class="card charter-card">
+        <h2>Declared lens (why we don’t claim absolute objectivity)</h2>
+        <p id="charter-body"></p>
+        <h3>Receipt standard</h3>
+        <p id="charter-rule"></p>
+        <div class="charter-meta mono" id="charter-meta"></div>
+      </article>
+
+      <section class="section-block">
+        <div class="section-head">
+          <h2>Named judges &amp; Personal Circle</h2>
+          <span class="small-muted">Vouch for reviewers you personally rely on to power “My Circle” view.</span>
+        </div>
+        <div id="judges-list" class="judge-grid"></div>
+      </section>
+
+      <section class="section-block">
+        <div class="card">
+          <h2>Join this community</h2>
+          <p class="small-muted">
+            Anyone can join to submit receipts, build a personal trust circle, and earn reliability as judges corroborate your findings.
+          </p>
+          <form id="join-form" class="stack-form">
+            <div class="field-grid">
+              <div class="field">
+                <label for="join-handle">Handle</label>
+                <input id="join-handle" type="text" required placeholder="e.g. wulan_cek" />
+              </div>
+              <div class="field">
+                <label for="join-name">Display name</label>
+                <input id="join-name" type="text" required placeholder="e.g. Wulan Sari" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="join-bio">Short bio (optional)</label>
+              <input id="join-bio" type="text" placeholder="What area do you check? (e.g. local video archives)" />
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Join community</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Dispute modal -->
+  <dialog id="dispute-dialog" class="dialog">
+    <form id="dispute-form" class="stack-form">
+      <div class="drawer-header">
+        <h2>Dispute a receipt</h2>
+        <button type="button" class="btn btn-quiet btn-sm" id="btn-close-dispute">Cancel</button>
+      </div>
+      <p class="small-muted">
+        Filing a dispute marks this record as <strong>disputed</strong> in RataHQ so it is excluded from trust calculations and counted transparently in <code>disputed_excluded</code>.
+      </p>
+      <input type="hidden" id="dispute-receipt-id" />
+      <div class="field">
+        <label for="dispute-name">Your name or account handle</label>
+        <input id="dispute-name" type="text" required placeholder="e.g. @account_owner or reader" />
+      </div>
+      <div class="field">
+        <label for="dispute-counter-url">Counter-evidence URL (optional)</label>
+        <input id="dispute-counter-url" type="url" placeholder="https://… link showing full context or correction" />
+      </div>
+      <div class="field">
+        <label for="dispute-reason">Why is this receipt inaccurate or out of context?</label>
+        <textarea id="dispute-reason" rows="3" minlength="10" maxlength="600" required></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Submit dispute to RataHQ</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>Jejak</strong> · Open civic trust trail by Balung Pisah</span>
+      <span>Trust engine: <code class="mono">ratahq-evidence-flow-trust/1</code> · Abstentions are never zeros</span>
+    </div>
+  </footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

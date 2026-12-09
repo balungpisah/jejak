@@ -1,0 +1,11 @@
+node_modules/
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+.env
+.env.local
+credentials/
+*.cred.json
+*.key
+.DS_Store
